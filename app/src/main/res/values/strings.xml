@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CF SpeedTest</string>
+    <string name="status_ready">Ready for test (Cloudflare HTTPS)</string>
+    <string name="status_ip">Detecting IP &amp; Cloudflare node...</string>
+    <string name="status_ping">Measuring Ping &amp; Jitter...</string>
+    <string name="status_download">Measuring Download (4 threads)...</string>
+    <string name="status_upload">Measuring Upload (2 threads)...</string>
+    <string name="status_done">Done! (Cloudflare HTTPS)</string>
+    <string name="status_error">Error: %s</string>
+    <string name="label_ping">PING / JITTER</string>
+    <string name="label_download">DOWNLOAD</string>
+    <string name="label_upload">UPLOAD</string>
+    <string name="btn_start">START TEST</string>
+    <string name="btn_running">TESTING...</string>
+    <string name="btn_retry">REPEAT</string>
+    <string name="btn_lang">LANG: EN</string>
+    <string name="info_loading">IP: -- | Node: -- | Location: --</string>
+    <string name="info_format">IP: %1$s  |  Node: %2$s  |  Country: %3$s</string>
+</resources>

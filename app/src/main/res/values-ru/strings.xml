@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CF SpeedTest</string>
+    <string name="status_ready">Готов к тесту (Cloudflare HTTPS)</string>
+    <string name="status_ip">Определение IP и узла Cloudflare...</string>
+    <string name="status_ping">Измерение задержки (Ping / Jitter)...</string>
+    <string name="status_download">Измерение загрузки (4 потока)...</string>
+    <string name="status_upload">Измерение отдачи (2 потока)...</string>
+    <string name="status_done">Готово! (Cloudflare HTTPS)</string>
+    <string name="status_error">Ошибка: %s</string>
+    <string name="label_ping">PING / JITTER</string>
+    <string name="label_download">СКАЧИВАНИЕ</string>
+    <string name="label_upload">ОТДАЧА</string>
+    <string name="btn_start">НАЧАТЬ ТЕСТ</string>
+    <string name="btn_running">ИЗМЕРЕНИЕ...</string>
+    <string name="btn_retry">ПОВТОРИТЬ</string>
+    <string name="btn_lang">ЯЗЫК: RU</string>
+    <string name="info_loading">IP: -- | Узел: -- | Страна: --</string>
+    <string name="info_format">IP: %1$s  |  Узел: %2$s  |  Страна: %3$s</string>
+</resources>
