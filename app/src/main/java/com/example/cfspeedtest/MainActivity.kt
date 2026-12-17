@@ -307,23 +307,24 @@ class MainActivity : AppCompatActivity() {
             }
             tvDownload.text = String.format(Locale.US, "%.1f Mbps", downMbps)
 
-            if (selectedServer.supportsUpload && selectedServer.uploadUrl != null) {
-                tvStatus.text = if (isRu) {
-                    "Отдача (${profile.up} пот.)..."
-                } else {
-                    "Upload (${profile.up} thr.)..."
-                }
-                val upMbps = withContext(Dispatchers.IO) {
-                    measureUpload(selectedServer.uploadUrl, profile.up, durationMs = 6000L) { currentMbps ->
-                        uiScope.launch {
-                            tvUpload.text = String.format(Locale.US, "%.1f Mbps", currentMbps)
-                        }
-                    }
-                }
-                tvUpload.text = String.format(Locale.US, "%.1f Mbps", upMbps)
-            } else {
-                tvUpload.text = "N/A"
+            val upUrl = selectedServer.uploadUrl
+if (selectedServer.supportsUpload && upUrl != null) {
+    tvStatus.text = if (isRu) {
+        "Отдача (${profile.up} пот.)..."
+    } else {
+        "Upload (${profile.up} thr.)..."
+    }
+    val upMbps = withContext(Dispatchers.IO) {
+        measureUpload(upUrl, profile.up, durationMs = 6000L) { currentMbps ->
+            uiScope.launch {
+                tvUpload.text = String.format(Locale.US, "%.1f Mbps", currentMbps)
             }
+        }
+    }
+    tvUpload.text = String.format(Locale.US, "%.1f Mbps", upMbps)
+} else {
+    tvUpload.text = "N/A"
+}
 
             isRunning = false
             btnAction.isEnabled = true
