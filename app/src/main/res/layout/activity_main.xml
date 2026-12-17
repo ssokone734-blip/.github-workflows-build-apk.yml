@@ -1,145 +1,194 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0F172A"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="32dp">
+    android:background="#081633"
+    android:padding="28dp">
 
-    <!-- Top bar: IP/Node info + Language toggle -->
-    <LinearLayout
-        android:layout_width="match_parent"
+    <TextView
+        android:id="@+id/tvMetaInfo"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:layout_marginBottom="20dp">
+        android:text="IP: ... | Узел: ... | Страна: ..."
+        android:textColor="#D0DDF5"
+        android:textSize="15sp"
+        app:layout_constraintEnd_toStartOf="@+id/btnServerDropdown"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
-        <TextView
-            android:id="@+id/tvInfo"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/info_loading"
-            android:textColor="#64748B"
-            android:textSize="16sp" />
+    <TextView
+        android:id="@+id/btnServerDropdown"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="10dp"
+        android:background="@drawable/bg_pill_button"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="8dp"
+        android:text="Cloudflare HTTPS ▾"
+        android:textColor="#FFFFFF"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toStartOf="@+id/btnThreadsDropdown"
+        app:layout_constraintTop_toTopOf="parent" />
 
-        <Button
-            android:id="@+id/btnLang"
-            android:layout_width="wrap_content"
-            android:layout_height="44dp"
-            android:backgroundTint="#1E293B"
-            android:focusable="true"
-            android:focusableInTouchMode="false"
-            android:paddingLeft="18dp"
-            android:paddingRight="18dp"
-            android:text="@string/btn_lang"
-            android:textColor="#E2E8F0"
-            android:textSize="14sp" />
-    </LinearLayout>
+    <TextView
+        android:id="@+id/btnThreadsDropdown"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="10dp"
+        android:background="@drawable/bg_pill_button"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="8dp"
+        android:text="6/4 ПОТ. ▾"
+        android:textColor="#FFFFFF"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toStartOf="@+id/btnLang"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/btnLang"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_pill_button"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="8dp"
+        android:text="ЯЗЫК: RU"
+        android:textColor="#FFFFFF"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
         android:id="@+id/tvStatus"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="@string/status_ready"
-        android:textColor="#94A3B8"
-        android:textSize="22sp" />
+        android:layout_marginTop="48dp"
+        android:gravity="center"
+        android:text="Готово! (Cloudflare HTTPS)"
+        android:textColor="#F4F7FF"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/tvMetaInfo" />
 
     <LinearLayout
-        android:layout_width="match_parent"
+        android:id="@+id/metricsRow"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="40dp"
-        android:layout_marginBottom="40dp"
+        android:layout_marginTop="36dp"
         android:gravity="center"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:weightSum="3"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/tvStatus">
 
-        <!-- PING / JITTER -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
             android:orientation="vertical">
+
             <TextView
                 android:id="@+id/lblPing"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/label_ping"
-                android:textColor="#64748B"
-                android:textSize="16sp" />
+                android:text="PING / JITTER"
+                android:textColor="#9FB4DC"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
             <TextView
                 android:id="@+id/tvPing"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="-- ms"
-                android:textColor="#F8FAFC"
-                android:textSize="36sp"
+                android:text="-- / -- ms"
+                android:textColor="#FFFFFF"
+                android:textSize="28sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- DOWNLOAD -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
             android:orientation="vertical">
+
             <TextView
                 android:id="@+id/lblDownload"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/label_download"
-                android:textColor="#38BDF8"
-                android:textSize="16sp" />
+                android:text="СКАЧИВАНИЕ"
+                android:textColor="#9FB4DC"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
             <TextView
                 android:id="@+id/tvDownload"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="-- Mbps"
-                android:textColor="#38BDF8"
-                android:textSize="48sp"
+                android:textColor="#29E3FF"
+                android:textSize="36sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- UPLOAD -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
             android:orientation="vertical">
+
             <TextView
                 android:id="@+id/lblUpload"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/label_upload"
-                android:textColor="#A78BFA"
-                android:textSize="16sp" />
+                android:text="ОТДАЧА"
+                android:textColor="#9FB4DC"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
             <TextView
                 android:id="@+id/tvUpload"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="-- Mbps"
-                android:textColor="#A78BFA"
-                android:textSize="48sp"
+                android:textColor="#C9D8FF"
+                android:textSize="32sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 
     <Button
-        android:id="@+id/btnStart"
-        android:layout_width="260dp"
-        android:layout_height="64dp"
-        android:backgroundTint="#2563EB"
+        android:id="@+id/btnAction"
+        android:layout_width="240dp"
+        android:layout_height="56dp"
+        android:layout_marginTop="44dp"
+        android:backgroundTint="#1E6CFF"
         android:focusable="true"
-        android:focusableInTouchMode="false"
-        android:text="@string/btn_start"
+        android:focusableInTouchMode="true"
+        android:text="ПОВТОРИТЬ"
         android:textColor="#FFFFFF"
-        android:textSize="20sp"
-        android:textStyle="bold" />
+        android:textSize="18sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/metricsRow" />
 
-</LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>
