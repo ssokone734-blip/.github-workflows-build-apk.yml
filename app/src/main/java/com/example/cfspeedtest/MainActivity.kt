@@ -1,9 +1,11 @@
 package com.example.cfspeedtest
 
+import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.PopupMenu
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
@@ -30,9 +32,11 @@ class MainActivity : AppCompatActivity() {
     private enum class ServerPreset(
         val titleRu: String,
         val titleEn: String,
-        val downloadUrl: String,
+        val downloadUrl: String?,
         val uploadUrl: String?,
-        val supportsUpload: Boolean
+        val supportsUpload: Boolean,
+        val disabledNoticeRu: String? = null,
+        val disabledNoticeEn: String? = null
     ) {
         CLOUDFLARE(
             titleRu = "Cloudflare HTTPS",
@@ -44,28 +48,30 @@ class MainActivity : AppCompatActivity() {
         HETZNER_FSN(
             titleRu = "Hetzner FSN (DE)",
             titleEn = "Hetzner FSN (DE)",
-            downloadUrl = "https://fsn1-speed.hetzner.com/1GB.bin",
+            downloadUrl = "https://fsn1-speed.hetzner.com/100MB.bin",
             uploadUrl = null,
             supportsUpload = false
         ),
-        HETZNER_ASH(
-            titleRu = "Hetzner ASH (US)",
-            titleEn = "Hetzner ASH (US)",
-            downloadUrl = "https://ash-speed.hetzner.com/1GB.bin",
+        OPENSPEEDTEST(
+            titleRu = "OpenSpeedTest",
+            titleEn = "OpenSpeedTest",
+            downloadUrl = "https://fsn1-speed.hetzner.com/100MB.bin",
             uploadUrl = null,
             supportsUpload = false
         ),
-        OVH_PROOF(
-            titleRu = "OVH 1GB",
-            titleEn = "OVH 1GB",
-            downloadUrl = "https://proof.ovh.net/files/1Gb.dat",
+        SPEEDTEST(
+            titleRu = "Speedtest",
+            titleEn = "Speedtest",
+            downloadUrl = null,
             uploadUrl = null,
-            supportsUpload = false
+            supportsUpload = false,
+            disabledNoticeRu = "Speedtest недоступен на этом устройстве (укажите Свой URL или выберите другой сервер)",
+            disabledNoticeEn = "Speedtest is unavailable on this device (use Custom URL or another server)"
         ),
         CUSTOM_URL(
             titleRu = "Свой URL",
             titleEn = "Custom URL",
-            downloadUrl = "https://speed.cloudflare.com/__down?bytes=250000000",
+            downloadUrl = "https://fsn1-speed.hetzner.com/100MB.bin",
             uploadUrl = null,
             supportsUpload = false
         )
@@ -94,12 +100,14 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvPing: TextView
     private lateinit var tvDownload: TextView
     private lateinit var tvUpload: TextView
+    private lateinit var uploadColumn: LinearLayout
     private lateinit var btnAction: Button
 
     private var isRu = true
     private var isRunning = false
+    private var hasRunOnce = false
     private var selectedServer = ServerPreset.CLOUDFLARE
-    private var customDownloadUrl = "https://speed.cloudflare.com/__down?bytes=250000000"
+    private var customDownloadUrl = "https://fsn1-speed.hetzner.com/100MB.bin"
     private var profileIndex = 2
 
     private var ipAddress = "..."
@@ -118,7 +126,13 @@ class MainActivity : AppCompatActivity() {
         tvPing = findViewById(R.id.tvPing)
         tvDownload = findViewById(R.id.tvDownload)
         tvUpload = findViewById(R.id.tvUpload)
+        uploadColumn = findViewById(R.id.uploadColumn)
         btnAction = findViewById(R.id.btnAction)
+
+        setupFocusStyling(btnServerDropdown, scaleFocused = 1.07f)
+        setupFocusStyling(btnThreadsDropdown, scaleFocused = 1.07f)
+        setupFocusStyling(btnLang, scaleFocused = 1.07f)
+        setupFocusStyling(btnAction, scaleFocused = 1.08f)
 
         btnServerDropdown.setOnClickListener { view ->
             if (!isRunning) showServerMenu(view)
@@ -129,8 +143,10 @@ class MainActivity : AppCompatActivity() {
         }
 
         btnLang.setOnClickListener {
-            isRu = !isRu
-            updateTexts()
+            if (!isRunning) {
+                isRu = !isRu
+                updateTexts()
+            }
         }
 
         btnAction.setOnClickListener {
@@ -139,8 +155,39 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        updateUploadVisibility()
         updateTexts()
+        btnAction.requestFocus()
         fetchTraceInfo()
+    }
+
+    private fun setupFocusStyling(view: View, scaleFocused: Float) {
+        view.setOnFocusChangeListener { v, hasFocus ->
+            if (hasFocus) {
+                v.scaleX = scaleFocused
+                v.scaleY = scaleFocused
+                v.elevation = 12f
+                if (v is TextView && v.id != R.id.btnAction) {
+                    v.setTextColor(Color.parseColor("#29E3FF"))
+                }
+            } else {
+                v.scaleX = 1.0f
+                v.scaleY = 1.0f
+                v.elevation = 0f
+                if (v is TextView && v.id != R.id.btnAction) {
+                    v.setTextColor(Color.WHITE)
+                }
+            }
+        }
+    }
+
+    private fun updateUploadVisibility() {
+        val showUpload = if (selectedServer == ServerPreset.CUSTOM_URL) {
+            false
+        } else {
+            selectedServer.supportsUpload
+        }
+        uploadColumn.visibility = if (showUpload) View.VISIBLE else View.GONE
     }
 
     private fun showServerMenu(anchor: View) {
@@ -155,6 +202,7 @@ class MainActivity : AppCompatActivity() {
                 promptCustomUrl()
             } else {
                 selectedServer = chosen
+                updateUploadVisibility()
                 updateTexts()
             }
             true
@@ -189,6 +237,7 @@ class MainActivity : AppCompatActivity() {
                 if (entered.startsWith("http://") || entered.startsWith("https://")) {
                     customDownloadUrl = entered
                     selectedServer = ServerPreset.CUSTOM_URL
+                    updateUploadVisibility()
                     updateTexts()
                 }
             }
@@ -196,7 +245,7 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun activeDownloadUrl(): String {
+    private fun activeDownloadUrl(): String? {
         return if (selectedServer == ServerPreset.CUSTOM_URL) {
             customDownloadUrl
         } else {
@@ -227,12 +276,17 @@ class MainActivity : AppCompatActivity() {
         btnLang.text = if (isRu) "ЯЗЫК: RU" else "LANG: EN"
 
         if (!isRunning) {
-            tvStatus.text = if (isRu) {
+            val notice = if (isRu) selectedServer.disabledNoticeRu else selectedServer.disabledNoticeEn
+            tvStatus.text = notice ?: if (isRu) {
                 "Готово! ($srvName)"
             } else {
                 "Ready! ($srvName)"
             }
-            btnAction.text = if (isRu) "ПОВТОРИТЬ" else "RUN AGAIN"
+            btnAction.text = if (isRu) {
+                if (hasRunOnce) "ПОВТОРИТЬ" else "СТАРТ"
+            } else {
+                if (hasRunOnce) "RUN AGAIN" else "START"
+            }
         }
     }
 
@@ -269,17 +323,33 @@ class MainActivity : AppCompatActivity() {
         val dlUrl = activeDownloadUrl()
         val srvName = serverDisplayName()
 
+        if (dlUrl == null) {
+            val notice = if (isRu) selectedServer.disabledNoticeRu else selectedServer.disabledNoticeEn
+            tvStatus.text = notice ?: if (isRu) {
+                "Сервер не настроен ($srvName)"
+            } else {
+                "Server not configured ($srvName)"
+            }
+            return
+        }
+
         isRunning = true
-        btnAction.isEnabled = false
-        btnServerDropdown.isEnabled = false
-        btnThreadsDropdown.isEnabled = false
+        hasRunOnce = true
+        updateUploadVisibility()
+
+        btnAction.isClickable = false
+        btnServerDropdown.isClickable = false
+        btnThreadsDropdown.isClickable = false
+        btnLang.isClickable = false
+
+        btnAction.text = if (isRu) "ТЕСТ ИДЁТ..." else "TESTING..."
         tvPing.text = "-- / -- ms"
-        tvDownload.text = "-- Mbps"
-        tvUpload.text = "-- Mbps"
+        tvDownload.text = "0.0 Mbps"
+        tvUpload.text = if (uploadColumn.visibility == View.VISIBLE) "0.0 Mbps" else "N/A"
         tvStatus.text = if (isRu) {
-            "Замер пинга ($srvName)..."
+            "Запуск • Пинг ($srvName)..."
         } else {
-            "Measuring ping ($srvName)..."
+            "Starting • Ping ($srvName)..."
         }
 
         uiScope.launch {
@@ -308,34 +378,31 @@ class MainActivity : AppCompatActivity() {
             tvDownload.text = String.format(Locale.US, "%.1f Mbps", downMbps)
 
             val upUrl = selectedServer.uploadUrl
-if (selectedServer.supportsUpload && upUrl != null) {
-    tvStatus.text = if (isRu) {
-        "Отдача (${profile.up} пот.)..."
-    } else {
-        "Upload (${profile.up} thr.)..."
-    }
-    val upMbps = withContext(Dispatchers.IO) {
-        measureUpload(upUrl, profile.up, durationMs = 6000L) { currentMbps ->
-            uiScope.launch {
-                tvUpload.text = String.format(Locale.US, "%.1f Mbps", currentMbps)
+            if (uploadColumn.visibility == View.VISIBLE && upUrl != null) {
+                tvStatus.text = if (isRu) {
+                    "Отдача (${profile.up} пот.)..."
+                } else {
+                    "Upload (${profile.up} thr.)..."
+                }
+                val upMbps = withContext(Dispatchers.IO) {
+                    measureUpload(upUrl, profile.up, durationMs = 6000L) { currentMbps ->
+                        uiScope.launch {
+                            tvUpload.text = String.format(Locale.US, "%.1f Mbps", currentMbps)
+                        }
+                    }
+                }
+                tvUpload.text = String.format(Locale.US, "%.1f Mbps", upMbps)
+            } else {
+                tvUpload.text = "N/A"
             }
-        }
-    }
-    tvUpload.text = String.format(Locale.US, "%.1f Mbps", upMbps)
-} else {
-    tvUpload.text = "N/A"
-}
 
             isRunning = false
-            btnAction.isEnabled = true
-            btnServerDropdown.isEnabled = true
-            btnThreadsDropdown.isEnabled = true
-            tvStatus.text = if (isRu) {
-                "Готово! ($srvName)"
-            } else {
-                "Done! ($srvName)"
-            }
-            btnAction.text = if (isRu) "ПОВТОРИТЬ" else "RUN AGAIN"
+            btnAction.isClickable = true
+            btnServerDropdown.isClickable = true
+            btnThreadsDropdown.isClickable = true
+            btnLang.isClickable = true
+            updateTexts()
+            btnAction.requestFocus()
         }
     }
 
@@ -386,10 +453,17 @@ if (selectedServer.supportsUpload && upUrl != null) {
                         var conn: HttpURLConnection? = null
                         var stream: InputStream? = null
                         try {
-                            conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                            val effectiveUrl = if (urlStr.contains("speed.cloudflare.com/__down")) {
+                                val sep = if (urlStr.contains("?")) "&" else "?"
+                                "$urlStr${sep}r=${System.nanoTime()}"
+                            } else {
+                                urlStr
+                            }
+                            conn = (URL(effectiveUrl).openConnection() as HttpURLConnection).apply {
                                 connectTimeout = 6000
                                 readTimeout = 8000
                                 useCaches = false
+                                setRequestProperty("Accept-Encoding", "identity")
                             }
                             stream = conn.inputStream
                             while (isActive && System.nanoTime() < endTime) {
